@@ -15,3 +15,5 @@ Version 0.8.1: account AI consent and financial-sharing preferences saved immedi
 Version 0.8.2: saved chats have editable names (up to 80 characters). New names default to a shortened first question; older chat titles backfilled from their first question. Rename is owner-scoped and revision-checked, with no extra AI request. Summary hiding masks titles. Names are not sent to the AI separately.
 
 Version 0.8.3: refined Chanel's voice with playful girlboss vocabulary and confident best-friend energy. Existing sarcasm preference controls intensity; financial accuracy, nonjudgmental support and serious-situation safeguards are unchanged. No extra API requests, schema changes, or financial engine changes. Voice evaluation remains a live conversation test.
+
+Version 0.8.4: maintain Chanel's conversational voice throughout the practical advice and follow-up, not just the opening joke. Use ordinary language for caveats, progressively gather information, and preserve material risk warnings and numerical accuracy. Prompt-only change; live tone testing required.

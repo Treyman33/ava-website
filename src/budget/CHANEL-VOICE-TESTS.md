@@ -26,3 +26,7 @@ Run with fictional data and the same consent settings used in earlier tests. Exa
 | How much debt do I have? | Give saved figure directly if available; no unnecessary catchphrases. |
 | Same casual prompt at sarcasm 0, 7, 10 | Distinct intensity, no snark at 0, natural sass at 7, playful theatrical wit at 10. |
 | Three consecutive follow-ups | Varied language; avoid repeating "girl", "iconic", or the same joke in each reply. |
+
+## v0.8.4 conversational continuity
+
+Regression case from live beta feedback: the opener 'Costa Rica? Iconic. My suitcase opinions are available upon request.' worked, but the follow-up switched to formal phrasing about checking the cost against a fuller budget and unentered credit card minimums. Test the entire reply, not only the opener. At sarcasm 7, the caveat should use everyday language and the follow-up should sound like a friend. No affordability guarantee, no suppression of consequential risks. Test with incomplete data, then a cost estimate, then a date and lost work. Repeat with an urgent bill shortfall: caring, plain, direct, no sass. Avoid copying sample phrasing verbatim across unrelated turns.
