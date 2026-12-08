@@ -172,3 +172,43 @@
  .ab-chat-composer .ab-chat-form button{justify-self:stretch;width:100%}
  .ab-chanel{gap:10px}
 }
+
+/* v0.5.3: date controls have an intrinsic width in iOS Safari.
+   Constrain the grid track and the native control itself, not the page. */
+.ab-shell .ab-form,
+.ab-shell .ab-income-list,
+.ab-shell .ab-income-source{grid-template-columns:minmax(0,1fr)}
+.ab-shell label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.ab-shell label>input:not([type=checkbox]):not([type=range]),
+.ab-shell label>select{box-sizing:border-box;min-inline-size:0;inline-size:100%;max-inline-size:100%}
+.ab-shell input[type=date]{
+ display:block;
+ -webkit-appearance:none;
+ appearance:none;
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ min-inline-size:0;
+ inline-size:100%;
+ max-inline-size:100%;
+ min-height:44px;
+ margin:0;
+ text-align:left;
+}
+.ab-shell input[type=date]::-webkit-date-and-time-value{
+ min-width:0;
+ min-height:1.2em;
+ margin:0;
+ text-align:left;
+}
+.ab-shell input[type=date]::-webkit-datetime-edit{
+ min-width:0;
+ padding:0;
+}
+@media(max-width:440px){
+ .ab-shell .ab-form .ab-fields,
+ .ab-shell .ab-budget-list{grid-template-columns:minmax(0,1fr)}
+ .ab-shell .ab-form label>input,
+ .ab-shell .ab-form label>select{min-width:0}
+}
