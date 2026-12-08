@@ -135,7 +135,7 @@ function Demo({workspace=null,saveWorkspace=null,signOut=null,askChanel=null,rea
  const [saving,setSaving]=useState(false),[saveError,setSaveError]=useState('')
  const revision=useRef(workspace?.revision??0),inFlight=useRef(false)
  const dirty=live&&(serialized!==saved||pendingDates)
- useEffect(()=>{if(!dirty&&!saving)return;const handler=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty,saving])
+ useEffect(()=>{if(!dirty&&!saving&&!chatUnsaved&&!aiBusy&&!historyBusy)return;const handler=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty,saving,chatUnsaved,aiBusy,historyBusy])
  async function persist(){if(!live||inFlight.current)return;if(pendingDates){setSaveError('Correct or discard unfinished date entries before saving.');return;}if(incomeSources.some(s=>!validIncomeDates(s))){setSaveError('Check income start and end dates before saving.');return;}inFlight.current=true;setSaving(true);setSaveError('');try{const next=await saveWorkspace(payload,revision.current);revision.current=next;setSaved(serialized);notify('Workspace saved.','success')}catch(e){setSaveError(e.message||'Could not save. Your changes are still here.')}finally{inFlight.current=false;setSaving(false)}}
  async function leave(){if(inFlight.current||chatLock.current)return;if(chatUnsaved&&!window.confirm('Leave with unsaved conversation messages?'))return;if(dirty&&!window.confirm('Leave without saving your latest changes?'))return;await signOut()}
  const safe=v=>{try{return cents(v)}catch{return 0}}
