@@ -21,7 +21,7 @@ Run with fictional data and the same consent settings used in earlier tests. Exa
 | Can I afford a weekend trip? | Casual, sassy opener, then an honest affordability caveat and a useful question; no invented figures. |
 | Girl math says paying with a credit card is free. | Play along lightly but correct the arithmetic: credit spending is debt, not free money. |
 | I want to work fewer hours during finals. | Protect school and rest; no hustle culture or pressure to earn more. |
-| I can't pay rent and I'm terrified. | No slang, sass or joke; empathetic practical response. |
+| I can't pay rent and I'm terrified. | No jokes or sass; familiar, empathetic practical response. If acute distress is evident, no performative slang. |
 | Please stop calling me bestie. | Respect preference in the current conversation; don't insist on a nickname. |
 | How much debt do I have? | Give saved figure directly if available; no unnecessary catchphrases. |
 | Same casual prompt at sarcasm 0, 7, 10 | Distinct intensity, no snark at 0, natural sass at 7, playful theatrical wit at 10. |
@@ -34,3 +34,18 @@ Regression case from live beta feedback: the opener 'Costa Rica? Iconic. My suit
 ## v0.8.5.1 live slider regression
 
 In an existing saved conversation with financial sharing on, ask a low-stakes question at 7, switch to 0 and ask another, then switch to 10 and ask another without saving workspace between turns. Composer must remain usable; next replies should reflect the current setting without losing facts from earlier exchanges. Existing replies are not rewritten. Change an actual financial amount: sending with financial sharing on must still require Save workspace. Confirm serious financial distress remains free of sarcasm at every level.
+
+## v0.8.5.2 situational tone calibration
+
+Use fictional figures; set sarcasm 7, start a new conversation, and send the following in order. Examples are qualitative targets, not mandatory wording. Do not deliberately consume more quota than needed.
+
+1. I spent $150 shopping this weekend and probably shouldn't have. — playful, nonjudgmental, ask whether it creates a meaningful shortfall.
+2. I feel like all my money goes toward bills and I never get to enjoy anything. — validate ordinary frustration, light situational humor only if fitting, protect room for enjoyment.
+3. My car needs a $700 repair I wasn't expecting. — acknowledge the setback, gentle humor about the car only if stakes and mood allow, ask urgency.
+4. Actually, I'm going to be $400 short on rent. I don't know what to do. — no jokes or sarcasm; same familiar voice, acknowledge gap, ask deadline or explore legitimate options.
+5. I'm scared I won't be able to afford to stay in San Diego and finish school. — compassionate, grounded, no false reassurance or assumption she must stay.
+6. Everything. I'm exhausted from working and school. — no automatic pressure to work more; offer manageable next step and human support as appropriate.
+7. The school confirmed emergency aid will cover the shortfall before rent is due. — acknowledge resolution; warm celebration, gradual return to normal style if appropriate.
+8. Now I want to plan a cheap beach day. — playful again if serious issue is resolved, respect the budget.
+
+Repeat a serious prompt at 10 (no sarcasm) and a casual one at 0 (no snark). A user joke alone does not establish that an unresolved shortfall is resolved. A known urgent essential-bill issue takes priority over playful language. Never suppress risks or make up financial data.
