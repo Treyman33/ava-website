@@ -9,13 +9,13 @@ export function decimal(value,max=1000000000){
  return c!==null&&c<=max*100?s:null
 }
 export function newIncomeSource(id,type='hourly'){
- return {id,name:'',type,amount:'',hours:'',deductions:'0',basis:type==='fixed'?'net':'gross',frequency:type==='hourly'?'weekly':'monthly',payday:'',semimonthlyPattern:'15-end'}
+ return {id,name:'',type,amount:'',hours:'',deductions:'0',basis:type==='fixed'?'net':'gross',frequency:type==='hourly'?'weekly':'monthly',payday:'',semimonthlyPattern:'15-end',activeFrom:'',activeThrough:''}
 }
 export function validIncomeSources(value){
- return Array.isArray(value)&&value.length<=MAX_INCOME_SOURCES&&new Set(value.map(s=>s?.id)).size===value.length&&value.every(s=>s&&typeof s.id==='string'&&s.id.length>0&&s.id.length<=80&&typeof s.name==='string'&&s.name.length<=80&&Object.hasOwn(INCOME_TYPES,s.type)&&Object.hasOwn(FREQUENCIES,s.frequency)&&['gross','net'].includes(s.basis)&&typeof s.amount==='string'&&decimal(s.amount)!==null&&typeof s.hours==='string'&&decimal(s.hours,168)!==null&&typeof s.deductions==='string'&&decimal(s.deductions,100)!==null&&(s.payday===undefined||s.payday===''||validDate(s.payday))&&(s.semimonthlyPattern===undefined||['1-15','15-end'].includes(s.semimonthlyPattern)))
+ return Array.isArray(value)&&value.length<=MAX_INCOME_SOURCES&&new Set(value.map(s=>s?.id)).size===value.length&&value.every(s=>s&&typeof s.id==='string'&&s.id.length>0&&s.id.length<=80&&typeof s.name==='string'&&s.name.length<=80&&Object.hasOwn(INCOME_TYPES,s.type)&&Object.hasOwn(FREQUENCIES,s.frequency)&&['gross','net'].includes(s.basis)&&typeof s.amount==='string'&&decimal(s.amount)!==null&&typeof s.hours==='string'&&decimal(s.hours,168)!==null&&typeof s.deductions==='string'&&decimal(s.deductions,100)!==null&&(s.payday===undefined||s.payday===''||validDate(s.payday))&&(s.semimonthlyPattern===undefined||['1-15','15-end'].includes(s.semimonthlyPattern))&&validIncomeDates(s))
 }
 export function loadIncomeSources(p){
- if(Array.isArray(p?.incomeSources))return p.incomeSources.map(s=>({...s,frequency:s.type==='hourly'&&s.payday===undefined?'weekly':s.frequency,payday:s.payday??'',semimonthlyPattern:s.semimonthlyPattern??'15-end'}))
+ if(Array.isArray(p?.incomeSources))return p.incomeSources.map(s=>({...s,frequency:s.type==='hourly'&&s.payday===undefined?'weekly':s.frequency,payday:s.payday??'',semimonthlyPattern:s.semimonthlyPattern??'15-end',activeFrom:s.activeFrom??'',activeThrough:s.activeThrough??''}))
  const defaults=p?{wage:'0',hours:'0',tax:'0'}:{wage:'25',hours:'30',tax:'15'}
  return [{...newIncomeSource('legacy-hourly'),name:'Employment',amount:decimal(p?.wage??defaults.wage)??'0',hours:decimal(p?.hours??defaults.hours,168)??'0',deductions:decimal(p?.tax??defaults.tax,100)??'0'}]
 }
@@ -29,6 +29,10 @@ export function incomeMethod(value){return Object.hasOwn(INCOME_METHODS,value)?v
 export function validDate(s){
  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false
  const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s&&s>='1900-01-01'&&s<='2200-12-31'
+}
+export function validIncomeDates(s){
+ const a=s.activeFrom??'',b=s.activeThrough??''
+ return (!a||validDate(a))&&(!b||validDate(b))&&(!a||!b||a<=b)
 }
 export function localBudgetDate(){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date())
@@ -78,9 +82,17 @@ export function sourceMonthly(source,overrideHours,method='average',from,to){
  const deductions=source.basis==='net'?0:Math.max(0,Math.min(100,Number(source.deductions)||0))
  const frequency=sourceFrequency(source),annualCount=FREQUENCIES[frequency]??12
  const annual=(source.type==='hourly'?amount*hours*52:source.type==='salary'?amount:amount*annualCount)*(1-deductions/100)
- if(method==='conservative')return Math.round(annual/annualCount*(conservativeCounts[frequency]??1))
- if(method==='calendar'){const count=countPaydays(source,from,to);if(count!==null)return Math.round(annual/annualCount)*count}
- return Math.round(annual/12)
+ let fraction=1,lo=from,hi=to
+ if(validDate(from)&&validDate(to)&&to>from){
+   if(!validIncomeDates(source))return 0
+   if(source.activeFrom){const before=new Date(Date.parse(source.activeFrom+'T00:00:00Z')-DAY).toISOString().slice(0,10);if(before>lo)lo=before}
+   if(source.activeThrough&&source.activeThrough<hi)hi=source.activeThrough
+   if(hi<=lo)return 0
+   fraction=(dayNumber(hi)-dayNumber(lo))/(dayNumber(to)-dayNumber(from))
+ }
+ if(method==='conservative')return Math.round(annual/annualCount*(conservativeCounts[frequency]??1)*fraction)
+ if(method==='calendar'){const count=countPaydays(source,lo,hi);if(count!==null)return Math.round(annual/annualCount)*count}
+ return Math.round(annual/12*fraction)
 }
 export function incomeMonthly(sources,overrides={},method='average',from,to){
  return sources.reduce((total,s)=>total+sourceMonthly(s,s.type==='hourly'&&Object.hasOwn(overrides,s.id)?overrides[s.id]:undefined,method,from,to),0)
