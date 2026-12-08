@@ -100,3 +100,19 @@ export function incomeMonthly(sources,overrides={},method='average',from,to){
 export function periodIncome(sources,overrides,method,asOf,month=1){
  return incomeMonthly(sources,overrides,method,addMonths(asOf,month-1),addMonths(asOf,month))
 }
+
+// Simplified is a no-payday workflow. Keep the saved calendar preference so
+// switching back to Advanced restores it unless the user chooses another method.
+export function incomeView(p){
+ if(p?.incomeView==='advanced'||p?.incomeView==='simplified')return p.incomeView
+ // Preserve an already fully configured legacy calendar plan.
+ if(p?.incomeMethod==='calendar'){
+  const positive=loadIncomeSources(p).filter(s=>sourceMonthly(s)>0)
+  if(positive.length&&positive.every(scheduleReady))return 'advanced'
+ }
+ return 'simplified'
+}
+export function effectiveIncomeMethod(preferred,view){
+ const method=incomeMethod(preferred)
+ return view!=='advanced'&&method==='calendar'?'average':method
+}
