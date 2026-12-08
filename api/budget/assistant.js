@@ -19,7 +19,13 @@ function context(p){
 }
 async function openai(path,body){
  const response=await fetch('https://api.openai.com/v1/'+path,{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json','OpenAI-Project':'proj_pAph5hqEvkZ4UhFqwErhlBUA'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)})
- if(!response.ok)throw Error('upstream')
+ if(!response.ok){
+  const payload=await response.json().catch(()=>null)
+  const allowed=['invalid_api_key','insufficient_quota','rate_limit_exceeded','model_not_found','unsupported_value','invalid_request_error','missing_scope','permission_denied','billing_hard_limit_reached','invalid_project','organization_restricted']
+  const raw=payload?.error?.code||payload?.error?.type
+  const code=allowed.includes(raw)?raw:'upstream_error'
+  const e=new Error('OpenAI request failed');e.upstream={endpoint:path,status:response.status,code,requestId:(response.headers.get('x-request-id')||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100)};throw e
+ }
  return response.json()
 }
 async function moderation(input){const r=await openai('moderations',{model:'omni-moderation-latest',input});if(!r.results?.[0])throw Error('moderation unavailable');return r.results[0]}
@@ -30,6 +36,7 @@ export default async function handler(req,res){
  if(process.env.VITE_BUDGET_BETA!=='true'||process.env.VITE_BUDGET_SUPABASE_URL!==expected||!process.env.VITE_BUDGET_SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')||!process.env.OPENAI_API_KEY)return send(503,{error:'Ask Chanel is not configured yet.'})
  const token=typeof req.headers.authorization==='string'&&req.headers.authorization.startsWith('Bearer ')?req.headers.authorization.slice(7):''
  if(!token||token.length>8192)return send(401,{error:'Please sign in.'})
+ let stage='authentication'
  try{
   const db=createClient(expected,process.env.VITE_BUDGET_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:'Bearer '+token}}})
   const {data:{user},error:ue}=await db.auth.getUser(token)
@@ -48,18 +55,30 @@ export default async function handler(req,res){
   if(!slot)return send(429,{error:'You have used today’s 20 AI requests. They reset at midnight UTC.'})
   const {error:ie}=await db.from('budget_ai_quota').insert({user_id:user.id,day,slot})
   if(ie)return send(ie.code==='23505'?429:503,{error:'Could not reserve a request. Try again shortly.'})
+  stage='input_moderation'
   const inputCheck=await moderation(question)
   if(inputCheck.flagged)return send(200,{answer:generic,remaining:19-used.length})
+  stage='financial_summary'
   let financial=null
   if(body.includeFinances===true){
    const {data:w,error:we}=await db.from('budget_beta_workspaces').select('payload').eq('user_id',user.id).maybeSingle()
    if(we)return send(503,{error:'Could not load your saved financial summary.'})
    financial=context(w?.payload)
   }
-  const response=await openai('responses',{model:'gpt-6.1-terra',store:false,max_output_tokens:700,reasoning:{effort:'low'},instructions:rules+'\nSarcasm preference: '+sarcasm+'/10. Safety and accuracy override the preference.',input:JSON.stringify({question,savedFinancialSummary:financial})})
+  stage='response_generation'
+  const response=await openai('responses',{model:'gpt-6.1-terra',store:false,max_output_tokens:1200,reasoning:{effort:'none'},instructions:rules+'\nSarcasm preference: '+sarcasm+'/10. Safety and accuracy override the preference.',input:JSON.stringify({question,savedFinancialSummary:financial})})
   const answer=(response.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim()
   if(!answer||response.status!=='completed')return send(502,{error:'Chanel did not finish that reply. Try a shorter question.'})
+  stage='output_moderation'
   const outputCheck=await moderation(answer)
   return send(200,{answer:outputCheck.flagged?generic:answer,remaining:19-used.length})
- }catch{return send(502,{error:'Chanel is temporarily unavailable. Your budget is unchanged.'})}
+ }catch(e){
+  const info=e?.upstream
+  const status=info?.status
+  const code=info?.code||((e?.name==='TimeoutError'||e?.name==='AbortError')?'timeout':'internal_error')
+  console.error('budget_assistant_failure',JSON.stringify({stage,status:status||null,code,requestId:info?.requestId||null}))
+  // Never log prompts, financial data, credentials or raw provider errors.
+  const reason=status===401?'API authentication failed':status===403?'API permission denied':code==='insufficient_quota'||code==='billing_hard_limit_reached'?'API billing or quota unavailable':status===429?'Provider rate limit reached':status===404?'API endpoint or model unavailable':status===400?'API request rejected':code==='timeout'?'API request timed out':'Unexpected backend error'
+  return send(502,{error:'Chanel is temporarily unavailable. '+reason+' ('+stage+'). Your budget is unchanged.'})
+ }
 }
