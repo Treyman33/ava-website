@@ -82,7 +82,9 @@ function Demo({workspace=null,saveWorkspace=null,signOut=null,askChanel=null,rea
 
  const payload={accounts,budget,history,wage,hours,tax,payment,reserve,months,events,scenario,dark,sarcasm}
  const serialized=JSON.stringify(payload)
- const [saved,setSaved]=useState(()=>JSON.stringify(workspace?.payload??payload))
+ // Use the hydrated UI state as the initial baseline: JSONB key order and
+ // newly introduced defaults must not be mistaken for user edits.
+ const [saved,setSaved]=useState(()=>serialized)
  const [saving,setSaving]=useState(false),[saveError,setSaveError]=useState('')
  const revision=useRef(workspace?.revision??0),inFlight=useRef(false)
  const dirty=live&&serialized!==saved
