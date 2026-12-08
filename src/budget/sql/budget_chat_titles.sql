@@ -1,0 +1,2 @@
+alter table public.budget_chat_threads add column title text not null default 'Saved conversation' check (char_length(title) between 1 and 80 and btrim(title)<>'');
+update public.budget_chat_threads set title=coalesce(nullif(btrim(left(btrim(regexp_replace(coalesce(turns->0->>'question',''),'[[:space:]]+',' ','g')),80)),''),'Saved conversation');

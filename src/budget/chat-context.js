@@ -13,3 +13,12 @@ export function validSavedTurns(turns){
 export function canOpenConversation(scope,consent,includeFinances){
  return consent===true&&typeof scope==='boolean'&&scope===includeFinances
 }
+
+export const MAX_CHAT_TITLE=80
+export function cleanChatTitle(value){
+ if(typeof value!=='string')return ''
+ return Array.from(value.replace(/\s+/g,' ').trim()).slice(0,MAX_CHAT_TITLE).join('').trim()
+}
+export function defaultChatTitle(turns){
+ return cleanChatTitle(turns?.[0]?.question)||'Saved conversation'
+}
