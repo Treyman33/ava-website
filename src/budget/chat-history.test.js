@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {boundedHistory,validSavedTurns,canOpenConversation,MAX_CHAT_TURNS} from './chat-context.js'
+const turn={question:'Hi',answer:'Hello'}
+test('recent context is bounded',()=>{assert.equal(boundedHistory(Array.from({length:12},(_,i)=>({question:String(i),answer:'ok'}))).length,8);assert.equal(boundedHistory(Array.from({length:12},(_,i)=>({question:String(i),answer:'ok'})))[0].question,'4');assert.equal(boundedHistory([{question:'a'.repeat(1700),answer:'b'.repeat(2100)}])[0].question.length,1600);assert.equal(boundedHistory([{question:'a',answer:'b'.repeat(2100)}])[0].answer.length,2000);assert.equal(boundedHistory([null,{},turn]).length,1)})
+test('stored content bounds',()=>{assert.equal(validSavedTurns([turn]),true);assert.equal(validSavedTurns([]),false);assert.equal(validSavedTurns(Array.from({length:MAX_CHAT_TURNS+1},()=>turn)),false);assert.equal(validSavedTurns([{question:'',answer:'ok'}]),false);assert.equal(validSavedTurns([{question:'x',answer:'a'.repeat(12001)}]),false)})
+test('matching consent is required',()=>{assert.equal(canOpenConversation(true,true,true),true);assert.equal(canOpenConversation(false,true,false),true);assert.equal(canOpenConversation(true,true,false),false);assert.equal(canOpenConversation(false,false,false),false);assert.equal(canOpenConversation(undefined,true,false),false)})
