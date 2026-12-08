@@ -24,3 +24,12 @@ export function forecast(cash,surplus,months,events=[],reserve=0) {
  }
  return rows
 }
+
+// Preserve editable text separately from integer-cent calculations.
+// Blank and a lone decimal point represent a temporary zero while editing.
+export function budgetDraftCents(value) {
+ if(typeof value!=='string'||!/^\d*(?:\.\d{0,2})?$/.test(value))return null
+ if(value===''||value==='.')return 0
+ const amount=Math.round(Number(value)*100)
+ return Number.isSafeInteger(amount)&&amount>=0&&amount<=100000000000?amount:null
+}
