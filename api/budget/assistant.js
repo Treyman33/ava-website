@@ -6,6 +6,7 @@ import {loadDebts,validDebts,debtSummary} from '../../src/budget/debt.js'
 import {loadSchoolEvents,validSchoolEvents,validGraduation,schoolCash,graduationPeriod,isReceipt} from '../../src/budget/school.js'
 import {loadExpenseChanges,validExpenseChanges,periodBudget,periodLiving} from '../../src/budget/expense-changes.js'
 import {privacyPermits} from '../../src/budget/ai-privacy.js'
+import {MAX_OUTPUT_TOKENS,estimateReservation,reservationMessages} from '../../src/budget/ai-usage.js'
 const expected='https://fznilnzdgsaxcgpqneuj.supabase.co'
 const rules=`You are Chanel, an AI budgeting companion inspired by Ava's cat. You're the deadpan, slightly mischievous friend who happens to understand budgets. You're on Ava's side, not on the side of the spreadsheet. Help her make her own decisions and enjoy life while attending school in San Diego, without assuming staying there is the only acceptable outcome.
 
@@ -116,18 +117,6 @@ export default async function handler(req,res){
   const question=body.question.trim()
   const history=boundedHistory(body.history)
   const sarcasm=Number.isInteger(body.sarcasm)?clamp(body.sarcasm,0,10):7
-  const day=new Date().toISOString().slice(0,10)
-  const {data:used,error:qe}=await db.from('budget_ai_quota').select('slot').eq('user_id',user.id).eq('day',day)
-  if(qe)return send(503,{error:'Usage limit unavailable. Try again later.'})
-  const occupied=new Set(used.map(x=>x.slot));const slot=Array.from({length:20},(_,i)=>i+1).find(x=>!occupied.has(x))
-  if(!slot)return send(429,{error:'You have used today’s 20 AI requests. They reset at midnight UTC.'})
-  const {error:ie}=await db.from('budget_ai_quota').insert({user_id:user.id,day,slot})
-  if(ie)return send(ie.code==='23505'?429:503,{error:'Could not reserve a request. Try again shortly.'})
-  stage='privacy_check'
-  if(!await consentCurrent())return send(409,{error:'Privacy settings changed. Reload account settings before sending another message.'})
-  stage='input_moderation'
-  const inputCheck=await moderation(JSON.stringify({history,question}))
-  if(inputCheck.flagged)return send(200,{answer:generic,remaining:19-used.length})
   stage='financial_summary'
   let financial=null
   if(body.includeFinances===true){
@@ -135,15 +124,28 @@ export default async function handler(req,res){
    if(we)return send(503,{error:'Could not load your saved financial summary.'})
    financial=context(w?.payload)
   }
+  const instructions=rules+'\nCurrent sarcasm preference: '+sarcasm+'/10. Use the matching voice guidance; accuracy and sensitivity take precedence.'
+  const input=JSON.stringify({background:{recentConversation:history,savedFinancialSummary:financial,financialSummaryEnabled:body.includeFinances===true},latestUserMessage:question})
+  const estimate=estimateReservation(instructions,input)
+  if(estimate===null)return send(413,{error:'This conversation or financial summary is too large. Try a new chat or turn off budget sharing.'})
+  stage='usage_reservation'
+  const {data:reserved,error:reservationError}=await db.rpc('budget_reserve_ai_usage',{p_estimated_micro_usd:estimate,p_privacy_revision:body.privacyRevision,p_include_finances:body.includeFinances})
+  if(reservationError)return send(503,{error:'Chanel’s usage protection is unavailable. Please try again shortly.'})
+  if(reserved!=='ok')return send(reserved==='denied'?409:429,{error:reservationMessages[reserved]||'Chanel’s usage protection paused this request.'})
+  stage='privacy_check'
+  if(!await consentCurrent())return send(409,{error:'Privacy settings changed. Reload account settings before sending another message.'})
+  stage='input_moderation'
+  const inputCheck=await moderation(JSON.stringify({history,question}))
+  if(inputCheck.flagged)return send(200,{answer:generic})
   stage='privacy_check'
   if(!await consentCurrent())return send(409,{error:'Privacy settings changed. Reload account settings before sending another message.'})
   stage='response_generation'
-  const response=await openai('responses',{model:'gpt-6.1-terra',store:false,max_output_tokens:1200,reasoning:{effort:'none'},instructions:rules+'\nCurrent sarcasm preference: '+sarcasm+'/10. Use the matching voice guidance; accuracy and sensitivity take precedence.',input:JSON.stringify({background:{recentConversation:history,savedFinancialSummary:financial,financialSummaryEnabled:body.includeFinances===true},latestUserMessage:question})})
+  const response=await openai('responses',{model:'gpt-6.1-terra',store:false,max_output_tokens:MAX_OUTPUT_TOKENS,reasoning:{effort:'none'},instructions,input})
   const answer=(response.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim()
   if(!answer||response.status!=='completed')return send(502,{error:'Chanel did not finish that reply. Try a shorter question.'})
   stage='output_moderation'
   const outputCheck=await moderation(answer)
-  return send(200,{answer:outputCheck.flagged?generic:answer,remaining:19-used.length})
+  return send(200,{answer:outputCheck.flagged?generic:answer})
  }catch(e){
   const info=e?.upstream
   const status=info?.status
