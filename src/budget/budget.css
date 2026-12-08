@@ -87,3 +87,21 @@
 
 /* Chanel conversational beta */
 .ab-chat-heading .ab-new-chat{margin-left:auto;flex-shrink:0}.ab-chat-bubble p{color:inherit;font-size:inherit;line-height:1.6;margin:0 0 9px;white-space:pre-wrap}.ab-chat-bubble p:last-child{margin-bottom:0}.ab-chat-bubble strong{font-weight:700}.ab-chat-thread{max-height:520px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}.ab-chat-turn{min-width:0}.ab-chat-thread .ab-chat-bubble{margin:9px 0}.ab-chat-thread .ab-user-bubble{margin-left:auto}.ab-chat-form{margin-top:13px}
+
+/* Keep the conversation scroll independent of the composer; compact consent after approval. */
+.ab-chat-grid>.ab-chat{display:flex;flex-direction:column;gap:0;min-width:0;height:clamp(440px,calc(100dvh - 235px),780px)}
+.ab-chat-heading{flex:0 0 auto;padding-bottom:12px}
+.ab-chat-privacy{flex:0 1 auto;min-height:0;max-height:48%;overflow:auto;border-bottom:1px solid var(--ab-border);padding:8px 0;scrollbar-width:thin}
+.ab-privacy-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ab-privacy-row>div{min-width:0}.ab-privacy-row strong{display:block;font-size:12px}.ab-privacy-row small{display:block;font-size:11px}
+.ab-shell .ab-privacy-row button{min-height:32px;padding:5px 10px;font-size:12px}
+.ab-chat-privacy .ab-ai-consent{margin:8px 0 2px;gap:8px;padding:10px}
+.ab-shell .ab-privacy-done{justify-self:end;min-height:34px;padding:6px 14px}
+.ab-chat-scroll{flex:1 1 0;min-height:80px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px 5px 8px 0}
+.ab-chat-scroll>.ab-chat-bubble{margin:8px 0 12px}
+.ab-chat-scroll .ab-chat-thread{max-height:none;overflow:visible;display:block;overscroll-behavior:auto}
+.ab-chat-composer{flex:0 0 auto;border-top:1px solid var(--ab-border);padding-top:10px;background:var(--ab-card);min-width:0}
+.ab-chat-composer .ab-chat-form{margin:0 0 6px}
+.ab-chat-composer .ab-chat-save-note,.ab-chat-composer .ab-chat-error{font-size:12px;margin:0 0 7px}
+@media(max-width:760px){.ab-chat-grid>.ab-chat{height:clamp(430px,75dvh,640px)}.ab-chat-privacy{max-height:42%}.ab-chat-composer .ab-chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}.ab-chat-composer .ab-chat-form label{min-width:0}.ab-chat-composer .ab-chat-form button{padding-inline:10px;font-size:12px}.ab-chat-heading .ab-new-chat{padding-inline:9px;font-size:12px}}
+@media(max-width:390px){.ab-chat-composer .ab-chat-form{grid-template-columns:1fr}.ab-chat-composer .ab-chat-form button{justify-self:end}}
