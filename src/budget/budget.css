@@ -74,3 +74,9 @@
 @media(min-width:1250px){.ab-income-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.ab-balanced-page{align-items:start}.ab-balanced-page>.ab-detail-stack>.ab-card{flex:initial}}
 @media(max-width:760px){.ab-encouragement-strip{padding:11px 13px;gap:10px}.ab-encouragement-strip>.ab-photo{width:56px;height:56px}}
+
+/* Feedback is page-scoped; success notices expire, errors remain dismissible. */
+.ab-feedback{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 15px;margin:10px 0;color:var(--ink);font-size:13px}
+.ab-feedback-success{background:var(--ab-hero)}
+.ab-feedback-error{background:var(--ab-soft);border:1px solid var(--ab-border)}
+.ab-shell .ab-feedback-close{background:transparent;border:0;font-size:22px;line-height:1;min-height:32px;min-width:32px;padding:3px 7px;flex-shrink:0}
