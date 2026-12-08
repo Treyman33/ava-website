@@ -212,3 +212,7 @@
  .ab-shell .ab-form label>input,
  .ab-shell .ab-form label>select{min-width:0}
 }
+
+/* Individual debt records share the responsive income editor layout. */
+.ab-debt-grid{align-items:start}.ab-linked-balance{font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}.ab-debt-source .ab-summary-row{border-top:1px solid var(--ab-border);padding-top:10px}.ab-debt-source .ab-fields{align-items:start}.ab-debt-source>small{line-height:1.5}.ab-debt-source .ab-text-link{width:fit-content}
+@media(max-width:760px){.ab-debt-source .ab-fields{grid-template-columns:minmax(0,1fr)}.ab-debt-grid .ab-section-title{align-items:center}}
