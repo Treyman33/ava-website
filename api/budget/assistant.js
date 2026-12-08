@@ -1,7 +1,7 @@
 import {createClient} from '@supabase/supabase-js'
 import { boundedHistory } from '../../src/budget/chat-context.js'
 import {cents, totals, forecast} from '../../src/budget/engine.js'
-import {loadIncomeSources,validIncomeSources,sourceMonthly,incomeMonthly} from '../../src/budget/income.js'
+import {loadIncomeSources,validIncomeSources,sourceMonthly,incomeMethod,localBudgetDate,addMonths,periodIncome,scheduleReady} from '../../src/budget/income.js'
 const expected='https://fznilnzdgsaxcgpqneuj.supabase.co'
 const rules=`You are Chanel, an AI budgeting companion inspired by Ava's cat. You're the deadpan, slightly mischievous friend who happens to understand budgets. You're on Ava's side, not on the side of the spreadsheet. Help her make her own decisions and enjoy life while attending school in San Diego, without assuming staying there is the only acceptable outcome.
 
@@ -51,11 +51,12 @@ function context(p){
  const budget=p.budget.slice(0,100).filter(x=>Number.isSafeInteger(x.amount)&&x.amount>=0&&x.amount<=1e11)
  const sources=loadIncomeSources(p)
  if(!validIncomeSources(sources))throw Error('Invalid saved income sources')
- const t=totals(a,budget,incomeMonthly(sources),Math.max(0,num(p.payment)))
+ const method=incomeMethod(p.incomeMethod),asOf=localBudgetDate(),end=addMonths(asOf,1)
+ const t=totals(a,budget,periodIncome(sources,{},method,asOf),Math.max(0,num(p.payment)))
  const reserve=Math.max(0,num(p.reserve)),months=clamp(Math.round(Number(p.months)||12),3,48)
  const events=Array.isArray(p.events)?p.events.slice(0,100).filter(e=>Number.isInteger(e.month)&&e.month>=1&&e.month<=48&&Number.isSafeInteger(e.cost)&&e.cost>=0&&e.cost<=1e11&&Number.isSafeInteger(e.lost)&&e.lost>=0&&e.lost<=1e11).map(e=>({month:e.month,cost:e.cost,lost:e.lost,confirmed:e.confirmed===true})):[]
- const rows=forecast(t.cash,t.surplus,months,events,reserve)
- return {currency:'USD',cash:usd(t.cash),cardDebt:usd(t.debt),monthlyTakeHome:usd(t.income),plannedMonthlyOutgoings:usd(t.expenses),monthlySurplus:usd(t.surplus),desiredReserve:usd(reserve),incomeSources:sources.map(s=>({type:s.type,monthlyTakeHome:usd(sourceMonthly(s)),...(s.type==='hourly'?{hourlyPay: Number(s.amount)||0,weeklyHours:Number(s.hours)||0,payBasis:s.basis}:{}),...(s.type==='fixed'?{frequency:s.frequency}: {})})),forecastMonths:months,endingCash:usd(rows.at(-1).balance),lowestModeledCash:usd(Math.min(...rows.map(r=>r.balance))),limitations:'Saved workspace only; monthly averages; fixed payments assumed recurring for the full forecast; no exact bill timing, loan interest or unentered expenses. Income source names are not shared.'}
+ const rows=forecast(t.cash,m=>periodIncome(sources,{},method,asOf,m)-t.expenses,months,events,reserve)
+ return {currency:'USD',cash:usd(t.cash),cardDebt:usd(t.debt),incomeForecastMethod:method,firstPeriodAfter:asOf,firstPeriodThrough:end,calendarFallbackSources:method==='calendar'?sources.filter(s=>sourceMonthly(s)>0&&!scheduleReady(s)).length:0,monthlyTakeHome:usd(t.income),plannedMonthlyOutgoings:usd(t.expenses),monthlySurplus:usd(t.surplus),desiredReserve:usd(reserve),incomeSources:sources.map(s=>({type:s.type,monthlyTakeHome:usd(sourceMonthly(s,undefined,method,asOf,end)),...(s.type==='hourly'?{hourlyPay: Number(s.amount)||0,weeklyHours:Number(s.hours)||0,payBasis:s.basis}:{}),...(s.type==='fixed'?{frequency:s.frequency}: {})})),forecastMonths:months,endingCash:usd(rows.at(-1).balance),lowestModeledCash:usd(Math.min(...rows.map(r=>r.balance))),limitations:'Saved workspace only; first modeled monthly period follows the selected income method. Conservative excludes quarterly and annual receipts; calendar counts scheduled paydays after today and through the next monthly boundary, with average fallback for missing schedules. Monthly expense estimates are not exact bill timing. No holiday adjustments, loan interest or unentered expenses. Income source names are not shared.'}
 }
 async function openai(path,body){
  const response=await fetch('https://api.openai.com/v1/'+path,{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json','OpenAI-Project':'proj_pAph5hqEvkZ4UhFqwErhlBUA'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)})

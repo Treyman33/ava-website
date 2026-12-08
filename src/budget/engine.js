@@ -19,7 +19,7 @@ export function forecast(cash,surplus,months,events=[],reserve=0) {
  let balance=cash
  const rows=[{month:0,balance,gap:Math.max(0,reserve-balance)}]
  for(let month=1;month<=months;month++){
-  balance+=surplus-sum(events.filter(e=>e.month===month&&e.confirmed).map(e=>e.cost+e.lost))
+  balance+=(typeof surplus==='function'?surplus(month):surplus)-sum(events.filter(e=>e.month===month&&e.confirmed).map(e=>e.cost+e.lost))
   rows.push({month,balance,gap:Math.max(0,reserve-balance)})
  }
  return rows
