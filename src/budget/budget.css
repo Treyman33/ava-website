@@ -52,3 +52,25 @@
 @media(max-width:850px){.ab-page-grid,.ab-outlook-grid,.ab-chat-grid{grid-template-columns:1fr}.ab-fields,.ab-budget-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.ab-shell{display:block}.ab-side{position:static;width:100%;height:auto;min-height:0;overflow:visible}.ab-side a.ab-side-footer{display:none}.ab-main{padding:14px 16px 30px}.ab-hero{padding:17px;gap:10px}.ab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-page-grid{margin:14px 0;gap:12px}.ab-card{padding:16px}.ab-chart{max-height:210px}.ab-mobile-footer{display:flex;justify-content:center;margin:20px 0 4px}.ab-mobile-footer a{display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--ab-card);border-radius:20px;border:1px solid var(--ab-border);text-decoration:none}.ab-event-grid{grid-template-columns:1fr}}
 @media(max-width:390px){.ab-fields,.ab-budget-list{grid-template-columns:1fr}.ab-summary-row{flex-wrap:wrap}.ab-quick-actions a{font-size:11px}}
+
+/* v0.3.1: keep paired subpage cards on one aligned row, not a tall
+   right-side stack that leaves an empty area under the editing form. */
+.ab-balanced-page{align-items:stretch;margin-bottom:12px}
+.ab-balanced-page>.ab-detail-stack{display:flex;flex-direction:column}
+.ab-balanced-page>.ab-detail-stack>.ab-card{flex:1}
+.ab-balanced-page>.ab-form{align-content:start;grid-auto-rows:max-content}
+.ab-balanced-page>form.ab-form{display:flex;flex-direction:column}
+.ab-balanced-page>form.ab-form>button[type=submit],.ab-balanced-page>form.ab-form>button.ab-primary{margin-top:auto}
+.ab-balanced-page .ab-section-title{margin-bottom:5px}
+.ab-balanced-page .ab-summary-row{padding-block:9px}
+.ab-balanced-page .ab-card>p{line-height:1.5}
+.ab-encouragement-strip{display:flex;align-items:center;gap:14px;padding:12px 18px;margin:0 0 14px;min-height:0}
+.ab-encouragement-strip>.ab-photo{width:65px;height:65px;border-radius:10px;flex-shrink:0}
+.ab-encouragement-strip>.ab-photo-placeholder svg{width:23px;height:23px}
+.ab-encouragement-strip>.ab-photo-placeholder span{font-size:10px}
+.ab-encouragement-strip h2{font-size:1rem;margin:0 0 3px}
+.ab-encouragement-strip p{font-size:13px;line-height:1.4}
+.ab-shell .ab-trip-check{align-self:end;min-height:42px;padding:5px 0}
+@media(min-width:1250px){.ab-income-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.ab-balanced-page{align-items:start}.ab-balanced-page>.ab-detail-stack>.ab-card{flex:initial}}
+@media(max-width:760px){.ab-encouragement-strip{padding:11px 13px;gap:10px}.ab-encouragement-strip>.ab-photo{width:56px;height:56px}}
