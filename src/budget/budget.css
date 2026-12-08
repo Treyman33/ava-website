@@ -236,3 +236,6 @@
 .ab-date-control{align-items:start}
 .ab-date-field>small{line-height:1.4;overflow-wrap:anywhere}
 .ab-shell .ab-fields .ab-check{align-self:center}
+
+/* Future monthly changes stay optional and compact. */
+.ab-expense-changes{display:grid;gap:12px}.ab-expense-add{border:1px solid var(--ab-border);border-radius:12px;padding:12px}.ab-expense-add>summary{cursor:pointer;font-weight:650;color:var(--ab-link)}.ab-expense-add[open]>summary{margin-bottom:12px}.ab-expense-add .ab-form{max-width:none}.ab-expense-add .ab-primary{justify-self:start}.ab-expense-list{margin-top:0}.ab-expense-list .ab-event{min-width:0}.ab-expense-changes .ab-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.ab-expense-changes .ab-event-grid{grid-template-columns:minmax(0,1fr)}.ab-expense-add .ab-primary{justify-self:stretch}}
