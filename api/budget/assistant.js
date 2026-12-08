@@ -5,6 +5,7 @@ import {loadIncomeSources,validIncomeSources,sourceMonthly,incomeView,effectiveI
 import {loadDebts,validDebts,debtSummary} from '../../src/budget/debt.js'
 import {loadSchoolEvents,validSchoolEvents,validGraduation,schoolCash,graduationPeriod,isReceipt} from '../../src/budget/school.js'
 import {loadExpenseChanges,validExpenseChanges,periodBudget,periodLiving} from '../../src/budget/expense-changes.js'
+import {privacyPermits} from '../../src/budget/ai-privacy.js'
 const expected='https://fznilnzdgsaxcgpqneuj.supabase.co'
 const rules=`You are Chanel, an AI budgeting companion inspired by Ava's cat. You're the deadpan, slightly mischievous friend who happens to understand budgets. You're on Ava's side, not on the side of the spreadsheet. Help her make her own decisions and enjoy life while attending school in San Diego, without assuming staying there is the only acceptable outcome.
 
@@ -100,6 +101,9 @@ export default async function handler(req,res){
   let body=req.body
   if(typeof body==='string'){if(body.length>40000)return send(413,{error:'Message too long.'});try{body=JSON.parse(body)}catch{return send(400,{error:'Invalid message.'})}}
   if(!body||body.consent!==true||typeof body.question!=='string'||!body.question.trim()||body.question.length>1600)return send(400,{error:'Enter a question and confirm AI consent first.'})
+  async function consentCurrent(){const {data,error}=await db.from('budget_ai_privacy').select('ai_consent,include_finances,consent_version,revision').eq('user_id',user.id).maybeSingle();if(error)throw Error('Privacy verification unavailable');return privacyPermits(data,body)}
+  stage='privacy_check'
+  if(!await consentCurrent())return send(409,{error:'Account privacy settings have changed or are not enabled. Reload account settings in Privacy settings before sending another message.'})
   const question=body.question.trim()
   const history=boundedHistory(body.history)
   const sarcasm=Number.isInteger(body.sarcasm)?clamp(body.sarcasm,0,10):7
@@ -110,6 +114,8 @@ export default async function handler(req,res){
   if(!slot)return send(429,{error:'You have used today’s 20 AI requests. They reset at midnight UTC.'})
   const {error:ie}=await db.from('budget_ai_quota').insert({user_id:user.id,day,slot})
   if(ie)return send(ie.code==='23505'?429:503,{error:'Could not reserve a request. Try again shortly.'})
+  stage='privacy_check'
+  if(!await consentCurrent())return send(409,{error:'Privacy settings changed. Reload account settings before sending another message.'})
   stage='input_moderation'
   const inputCheck=await moderation(JSON.stringify({history,question}))
   if(inputCheck.flagged)return send(200,{answer:generic,remaining:19-used.length})
@@ -120,6 +126,8 @@ export default async function handler(req,res){
    if(we)return send(503,{error:'Could not load your saved financial summary.'})
    financial=context(w?.payload)
   }
+  stage='privacy_check'
+  if(!await consentCurrent())return send(409,{error:'Privacy settings changed. Reload account settings before sending another message.'})
   stage='response_generation'
   const response=await openai('responses',{model:'gpt-6.1-terra',store:false,max_output_tokens:1200,reasoning:{effort:'none'},instructions:rules+'\nCurrent sarcasm preference: '+sarcasm+'/10. Use the matching voice guidance; accuracy and sensitivity take precedence.',input:JSON.stringify({background:{recentConversation:history,savedFinancialSummary:financial,financialSummaryEnabled:body.includeFinances===true},latestUserMessage:question})})
   const answer=(response.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim()
