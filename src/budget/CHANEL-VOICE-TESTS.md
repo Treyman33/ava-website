@@ -30,3 +30,7 @@ Run with fictional data and the same consent settings used in earlier tests. Exa
 ## v0.8.4 conversational continuity
 
 Regression case from live beta feedback: the opener 'Costa Rica? Iconic. My suitcase opinions are available upon request.' worked, but the follow-up switched to formal phrasing about checking the cost against a fuller budget and unentered credit card minimums. Test the entire reply, not only the opener. At sarcasm 7, the caveat should use everyday language and the follow-up should sound like a friend. No affordability guarantee, no suppression of consequential risks. Test with incomplete data, then a cost estimate, then a date and lost work. Repeat with an urgent bill shortfall: caring, plain, direct, no sass. Avoid copying sample phrasing verbatim across unrelated turns.
+
+## v0.8.5.1 live slider regression
+
+In an existing saved conversation with financial sharing on, ask a low-stakes question at 7, switch to 0 and ask another, then switch to 10 and ask another without saving workspace between turns. Composer must remain usable; next replies should reflect the current setting without losing facts from earlier exchanges. Existing replies are not rewritten. Change an actual financial amount: sending with financial sharing on must still require Save workspace. Confirm serious financial distress remains free of sarcasm at every level.

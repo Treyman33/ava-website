@@ -124,7 +124,7 @@ export default async function handler(req,res){
    if(we)return send(503,{error:'Could not load your saved financial summary.'})
    financial=context(w?.payload)
   }
-  const instructions=rules+'\nCurrent sarcasm preference: '+sarcasm+'/10. Use the matching voice guidance; accuracy and sensitivity take precedence.'
+  const instructions=rules+'\nCurrent sarcasm preference: '+sarcasm+'/10. Apply this CURRENT setting throughout the next reply, including its explanation and follow-up. The tone of earlier conversation messages reflects earlier settings and must not override the current setting. Keep their factual context, not their style. At 0–2 avoid sarcasm and performative slang even if previous replies used them; at 9–10 use noticeably more playful sass in low-stakes replies even if earlier replies were gentle. Accuracy and sensitivity always take precedence.'
   const input=JSON.stringify({background:{recentConversation:history,savedFinancialSummary:financial,financialSummaryEnabled:body.includeFinances===true},latestUserMessage:question})
   const estimate=estimateReservation(instructions,input)
   if(estimate===null)return send(413,{error:'This conversation or financial summary is too large. Try a new chat or turn off budget sharing.'})

@@ -22,3 +22,6 @@ export function cleanChatTitle(value){
 export function defaultChatTitle(turns){
  return cleanChatTitle(turns?.[0]?.question)||'Saved conversation'
 }
+
+// Presentation and voice preferences do not change the shared financial plan.
+export function financialSnapshot(payload){const {dark,sarcasm,...financial}=payload;return JSON.stringify(financial)}
