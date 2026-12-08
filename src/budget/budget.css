@@ -80,3 +80,5 @@
 .ab-feedback-success{background:var(--ab-hero)}
 .ab-feedback-error{background:var(--ab-soft);border:1px solid var(--ab-border)}
 .ab-shell .ab-feedback-close{background:transparent;border:0;font-size:22px;line-height:1;min-height:32px;min-width:32px;padding:3px 7px;flex-shrink:0}
+
+.ab-login{display:grid;place-items:center;min-height:100dvh}.ab-login section{width:min(420px,100%);background:#fffdf9;border:1px solid #e0dbd0;border-radius:20px;padding:28px;text-align:left}.ab-login h1{font-family:Georgia,serif;font-size:32px;margin:18px 0 8px}.ab-login form{display:grid;gap:14px;margin:22px 0}.ab-login label{display:grid;gap:5px;font-size:14px}.ab-login input,.ab-login button{font:inherit;padding:12px;border:1px solid #a6b5a0;border-radius:8px;width:100%;box-sizing:border-box}.ab-login button{background:#44674b;color:white;cursor:pointer;margin:8px 0}.ab-login small{color:#616b61}.ab-shell button:disabled{opacity:.65;cursor:default}
