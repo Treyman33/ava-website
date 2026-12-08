@@ -34,3 +34,11 @@ export function debtSummary(debts,accounts,legacy,asOf,month=1){
  const planned=sum(entries.map(x=>x.planned))
  return {balance:sum(entries.map(x=>x.balance)),cardBalance:sum(entries.filter(x=>x.debt.type==='card').map(x=>x.balance)),studentBalance:sum(entries.filter(x=>x.debt.type==='student').map(x=>x.balance)),minimum:sum(entries.map(x=>x.minimum)),planned,unallocated,payment:planned+unallocated,entries}
 }
+
+// Display-only preference: switching views does not change any financial terms.
+export const debtMode=value=>value==='advanced'?'advanced':'simplified'
+// Rate illustration, not an accrual schedule. Unknown APR is distinct from 0%.
+export function monthlyInterestEstimate(d,accounts){
+ if(typeof d.apr!=='string'||d.apr.trim()===''||d.apr==='.'||decimal(d.apr,100)===null)return null
+ return Math.round(balanceOf(d,accounts)*Number(d.apr)/1200)
+}
