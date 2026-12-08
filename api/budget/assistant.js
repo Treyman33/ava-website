@@ -1,6 +1,7 @@
 import {createClient} from '@supabase/supabase-js'
 import { boundedHistory } from '../../src/budget/chat-context.js'
-import {cents, monthlyNet, totals, forecast} from '../../src/budget/engine.js'
+import {cents, totals, forecast} from '../../src/budget/engine.js'
+import {loadIncomeSources,validIncomeSources,sourceMonthly,incomeMonthly} from '../../src/budget/income.js'
 const expected='https://fznilnzdgsaxcgpqneuj.supabase.co'
 const rules=`You are Chanel, an AI budgeting companion inspired by Ava's cat. You're the deadpan, slightly mischievous friend who happens to understand budgets. You're on Ava's side, not on the side of the spreadsheet. Help her make her own decisions and enjoy life while attending school in San Diego, without assuming staying there is the only acceptable outcome.
 
@@ -48,12 +49,13 @@ function context(p){
  if(!p||!Array.isArray(p.accounts)||!Array.isArray(p.budget))return null
  const a=p.accounts.slice(0,50).filter(x=>['cash','debt'].includes(x.kind)&&Number.isSafeInteger(x.balance)&&Math.abs(x.balance)<=1e11)
  const budget=p.budget.slice(0,100).filter(x=>Number.isSafeInteger(x.amount)&&x.amount>=0&&x.amount<=1e11)
- const wage=Math.max(0,num(p.wage)),hours=clamp(Number(p.hours)||0,0,168),deductions=clamp(Number(p.tax)||0,0,100)
- const t=totals(a,budget,monthlyNet(wage,hours,deductions),Math.max(0,num(p.payment)))
+ const sources=loadIncomeSources(p)
+ if(!validIncomeSources(sources))throw Error('Invalid saved income sources')
+ const t=totals(a,budget,incomeMonthly(sources),Math.max(0,num(p.payment)))
  const reserve=Math.max(0,num(p.reserve)),months=clamp(Math.round(Number(p.months)||12),3,48)
  const events=Array.isArray(p.events)?p.events.slice(0,100).filter(e=>Number.isInteger(e.month)&&e.month>=1&&e.month<=48&&Number.isSafeInteger(e.cost)&&e.cost>=0&&e.cost<=1e11&&Number.isSafeInteger(e.lost)&&e.lost>=0&&e.lost<=1e11).map(e=>({month:e.month,cost:e.cost,lost:e.lost,confirmed:e.confirmed===true})):[]
  const rows=forecast(t.cash,t.surplus,months,events,reserve)
- return {currency:'USD',cash:usd(t.cash),cardDebt:usd(t.debt),monthlyTakeHome:usd(t.income),plannedMonthlyOutgoings:usd(t.expenses),monthlySurplus:usd(t.surplus),desiredReserve:usd(reserve),hourlyGross:usd(wage),weeklyHours:hours,estimatedDeductionPercent:deductions,forecastMonths:months,endingCash:usd(rows.at(-1).balance),lowestModeledCash:usd(Math.min(...rows.map(r=>r.balance))),limitations:'Saved workspace only; monthly averages; no exact bill timing, loan interest or unentered expenses.'}
+ return {currency:'USD',cash:usd(t.cash),cardDebt:usd(t.debt),monthlyTakeHome:usd(t.income),plannedMonthlyOutgoings:usd(t.expenses),monthlySurplus:usd(t.surplus),desiredReserve:usd(reserve),incomeSources:sources.map(s=>({type:s.type,monthlyTakeHome:usd(sourceMonthly(s)),...(s.type==='hourly'?{hourlyPay: Number(s.amount)||0,weeklyHours:Number(s.hours)||0,payBasis:s.basis}:{}),...(s.type==='fixed'?{frequency:s.frequency}: {})})),forecastMonths:months,endingCash:usd(rows.at(-1).balance),lowestModeledCash:usd(Math.min(...rows.map(r=>r.balance))),limitations:'Saved workspace only; monthly averages; fixed payments assumed recurring for the full forecast; no exact bill timing, loan interest or unentered expenses. Income source names are not shared.'}
 }
 async function openai(path,body){
  const response=await fetch('https://api.openai.com/v1/'+path,{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json','OpenAI-Project':'proj_pAph5hqEvkZ4UhFqwErhlBUA'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)})
