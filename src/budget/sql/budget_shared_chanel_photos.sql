@@ -1,0 +1,3 @@
+-- Shared, read-only photo catalog for approved accounts. Upload bytes using Storage API/dashboard, never SQL object rows.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('budget-chanel-shared','budget-chanel-shared',false,2097152,array['image/webp']) on conflict(id) do nothing;
+create policy budget_chanel_shared_read on storage.objects for select to authenticated using (bucket_id='budget-chanel-shared' and name in ('keyboard.webp','rest.webp','peek.webp','blanket.webp','christmas.webp') and exists(select 1 from public.budget_beta_members m where m.user_id=(select auth.uid())));
