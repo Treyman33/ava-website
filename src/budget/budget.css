@@ -245,3 +245,6 @@
 
 /* Conversation names are private account metadata, not AI context. */
 .ab-current-chat-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.ab-current-chat-title strong{min-width:0;overflow-wrap:anywhere}.ab-current-chat-title button{flex-shrink:0}.ab-chat-rename{display:grid;gap:8px;padding:10px;border:1px solid var(--ab-border);border-radius:10px;min-width:0}.ab-chat-rename input{width:100%;min-width:0}.ab-history-item>div:last-child{flex-shrink:1;justify-content:flex-end}.ab-history-item>div:first-child{flex:1 1 120px}@media(max-width:760px){.ab-current-chat-title button{min-height:44px}.ab-history-item>div:last-child{justify-content:flex-start}}
+
+/* Invite and recovery forms */
+.ab-login .ab-auth-secondary{background:transparent;color:#44674b;border-color:#a6b5a0}.ab-login button:disabled{opacity:.6;cursor:default}.ab-login .ab-auth-check{display:flex;align-items:center;gap:8px}.ab-login .ab-auth-check input{width:auto;min-width:18px;min-height:18px}.ab-login .ab-auth-notice,.ab-login .ab-auth-error{padding:10px 12px;border-radius:8px;line-height:1.45;overflow-wrap:anywhere}.ab-login .ab-auth-notice{background:#e0e9d9;color:#334b37}.ab-login .ab-auth-error{background:#f4e3df;color:#803b36}.ab-login section{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
