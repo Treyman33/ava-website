@@ -254,3 +254,6 @@
 
 /* Keep the cat visible in the existing small seasonal photo frame. */
 .ab-photo-christmas{object-position:70% 85%}.ab-photo-peek{object-position:60% 50%}
+
+/* Photo-specific framing in existing cards; no palette or layout changes. */
+.ab-photo-closet{object-position:50% 55%}.ab-photo-cuddle{object-position:65% 70%}.ab-photo-blanket{object-position:55% 50%}

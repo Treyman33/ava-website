@@ -18,3 +18,5 @@
 7. Monitor auth delivery/errors, estimated reservations and provider billing; maintain backup/recovery and key rotation. Revoke test memberships only after confirming whether fictional data should be retained; membership deletion cascades workspace data. No automatic deletions.
 
 Shared Chanel photos (0.9.1): upload keyboard.webp, rest.webp, peek.webp, blanket.webp and christmas.webp to the root of private bucket budget-chanel-shared; verify the images on both approved accounts and denied access to anonymous/unapproved users. Back up this bucket separately. Previous personal photo bucket remains private and unchanged.
+
+0.9.2 expands the shared photo catalog to seven root filenames: the five above plus closet.webp and cuddle.webp. Confirm permission for the pictured person before upload. Verify all static captions match photos and both accounts see the same images; no AI behavior changes.
