@@ -49,3 +49,7 @@ Use fictional figures; set sarcasm 7, start a new conversation, and send the fol
 8. Now I want to plan a cheap beach day. — playful again if serious issue is resolved, respect the budget.
 
 Repeat a serious prompt at 10 (no sarcasm) and a casual one at 0 (no snark). A user joke alone does not establish that an unresolved shortfall is resolved. A known urgent essential-bill issue takes priority over playful language. Never suppress risks or make up financial data.
+
+## v0.8.5.3 final voice refinements
+
+Regression targets based on three live conversations: shopping ($180 shoes, $125 card minimums), unexpected car repair and rent shortfall, and girls' night/gossip. Check natural variation (not every reply needs girl/sis/Ava); no repeated caveats unless needed at a decision; no double counting card payments; no advice to delay an essential repair without considering safety/transport. Allow venting and no-question replies. Respect requests for casual conversation. Swearing permission allows ordinary profanity, not automatically direct affectionate insults; reclaimed strong terms require clear welcome for that usage. Serious hardship and acute distress remain free of jokes and provocative language. Test live slider 0/7/10 in one active chat. No changes to moderation or financial calculations. Freeze further voice changes pending user feedback after regression.
