@@ -10,3 +10,5 @@
 6. User opens the email, clicks Accept invitation, creates password, signs in. User should have a blank workspace. After reset, sign in with the new password. Sign out global after password update; existing access JWTs may remain valid until expiry.
 
 Manual acceptance: invite arrives; valid link works once; expired/reused/invalid link fails without opening a different account; reload password screen; password mismatch/short rejected; no public signup; unapproved account blocked; reset sends neutral confirmation; reset works cross-device; old password fails; new password works; existing test account remains untouched; test two approved users' workspace/chats/privacy/photos isolation. Test on mobile too. No real financial records until isolation verified.
+
+For the 1.0 release, set invitation subject to “A little something for you — Ava Budget” and use the revised invite.html. The email template in Git is not automatically applied to hosted Supabase. Set VITE_BUDGET_RELEASE=true only in the production deployment after release gates are satisfied; keep preview unset.

@@ -20,3 +20,10 @@
 Shared Chanel photos (0.9.1): upload keyboard.webp, rest.webp, peek.webp, blanket.webp and christmas.webp to the root of private bucket budget-chanel-shared; verify the images on both approved accounts and denied access to anonymous/unapproved users. Back up this bucket separately. Previous personal photo bucket remains private and unchanged.
 
 0.9.2 expands the shared photo catalog to seven root filenames: the five above plus closet.webp and cuddle.webp. Confirm permission for the pictured person before upload. Verify all static captions match photos and both accounts see the same images; no AI behavior changes.
+
+## 1.0 release candidate finishing touches
+- Permanent private-workspace labels, personal welcome based on the proposed message, plain-language admin/AI privacy notice before setup, and discreet release footer. Preview remains identified in the About and setup guidance. No financial or AI prompt changes.
+- Production must set VITE_BUDGET_RELEASE=true in addition to VITE_BUDGET_BETA=true; preview must leave release unset. Production must not set VITE_BUDGET_DEMO. Release flag controls presentation only, not access authorization. Keep main unchanged until launch checks and approval.
+- Updated invitation HTML is ready to paste into hosted Auth email template (not deployed by GitHub). Subject suggestion: A little something for you — Ava Budget. Preserve token hash link exactly.
+- Live database verification: both approved accounts can see all seven shared photo metadata rows; unapproved and anon cannot see any; unapproved accounts cannot see workspace, privacy, or chat rows. Bucket is private. This is not a direct binary-download test. No live data modified.
+- Remaining: final browser onboarding and active-chat slider test; production environment and Auth redirect setup; real provider billing/alerts; backup/restore rehearsal including storage; protect old deploys and rotate keys if necessary; verify photo permission before invite.

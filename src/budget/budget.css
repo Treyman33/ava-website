@@ -257,3 +257,5 @@
 
 /* Photo-specific framing in existing cards; no palette or layout changes. */
 .ab-photo-closet{object-position:50% 55%}.ab-photo-cuddle{object-position:65% 70%}.ab-photo-blanket{object-position:55% 50%}
+
+.ab-welcome-letter{background:var(--ab-hero);border-radius:12px;padding:16px;display:grid;gap:8px}.ab-welcome-letter h3{font-family:Georgia,serif;font-weight:400;font-size:1.6rem;margin:0}.ab-welcome-letter p{margin:0;line-height:1.6}.ab-release-version{color:var(--ab-muted);font-size:11px;text-align:center;margin:24px 0 8px}
