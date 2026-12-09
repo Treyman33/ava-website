@@ -7,8 +7,9 @@ export function parseAuthLink(search='',hash=''){
  if(!['invite','recovery'].includes(mode)||q.getAll('auth').length!==1||h.getAll('token_hash').length!==1||!token||!(/^[a-zA-Z0-9_-]{16,512}$/).test(token)||h.has('access_token')||q.has('code')||q.has('error')||h.has('error'))return {mode:'invalid'}
  return {mode,token}
 }
+export const MIN_PASSWORD_LENGTH=8
 export function passwordIssue(password,confirm){
- if(typeof password!=='string'||password.length<12)return 'Use at least 12 characters.'
+ if(typeof password!=='string'||password.length<MIN_PASSWORD_LENGTH)return 'Use at least '+MIN_PASSWORD_LENGTH+' characters.'
  if(password.length>128||new TextEncoder().encode(password).length>72)return 'Choose a password of at most 72 UTF-8 bytes.'
  if(password!==confirm)return 'Passwords do not match.'
  return ''
