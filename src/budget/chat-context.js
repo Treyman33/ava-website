@@ -24,4 +24,4 @@ export function defaultChatTitle(turns){
 }
 
 // Presentation and voice preferences do not change the shared financial plan.
-export function financialSnapshot(payload){const {dark,sarcasm,...financial}=payload;return JSON.stringify(financial)}
+export function financialSnapshot(payload){const {dark,sarcasm,onboarding,...financial}=payload;return JSON.stringify(financial)}
