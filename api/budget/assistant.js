@@ -169,7 +169,7 @@ export default async function handler(req,res){
    if(we)return send(503,{error:'Could not load your saved financial summary.'})
    financial=context(w?.payload)
   }
-  const instructions=rules+'\nApply the high-sass default to each relaxed turn, not just the opening. Don't drift into generic financial-assistant prose on follow-ups. Use history for facts, user-stated preferences and emotional continuity; do not imitate a bland earlier reply. Keep established caveats in context instead of repeating them needlessly. Honor requests for directness and gentleness, and drop jokes for serious hardship or distress. Accuracy, safety and sensitivity always take precedence.'
+  const instructions=rules+"\nApply the high-sass default to each relaxed turn, not just the opening. Don't drift into generic financial-assistant prose on follow-ups. Use history for facts, user-stated preferences and emotional continuity; do not imitate a bland earlier reply. Keep established caveats in context instead of repeating them needlessly. Honor requests for directness and gentleness, and drop jokes for serious hardship or distress. Accuracy, safety and sensitivity always take precedence."
   const input=JSON.stringify({background:{recentConversation:history,savedFinancialSummary:financial,financialSummaryEnabled:body.includeFinances===true},latestUserMessage:question})
   const estimate=estimateReservation(instructions,input)
   if(estimate===null)return send(413,{error:'This conversation or financial summary is too large. Try a new chat or turn off budget sharing.'})
